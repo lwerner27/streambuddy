@@ -12,8 +12,8 @@ jobs:
   test-server:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-go@0a12ad9cbd6851af1db77f48520ab9d1509439f3 # v5.3.0
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
@@ -24,12 +24,12 @@ jobs:
   build-windows-client:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-go@0a12ad9cbd6851af1db77f48520ab9d1509439f3 # v5.3.0
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
           go-version-file: client/go.mod
           cache-dependency-path: client/go.sum
-      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
@@ -39,13 +39,16 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Test Windows client
+        working-directory: client
+        run: go test -v ./...
       - name: Build Windows client
         working-directory: client
         run: go build -tags desktop,production -trimpath -ldflags="-H windowsgui -s -w" -o ../StreamBuddy.exe .
       - name: Zip Windows client
         shell: pwsh
         run: Compress-Archive -Path StreamBuddy.exe -DestinationPath StreamBuddy-windows-amd64.zip -Force
-      - uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+      - uses: actions/upload-artifact@v4
         with:
           name: StreamBuddy-windows-amd64
           path: StreamBuddy-windows-amd64.zip
@@ -53,8 +56,8 @@ jobs:
   build-server-binaries:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: actions/setup-go@0a12ad9cbd6851af1db77f48520ab9d1509439f3 # v5.3.0
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
@@ -64,7 +67,7 @@ jobs:
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../streambuddy-server-linux-amd64 .
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../streambuddy-server-linux-arm64 .
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../streambuddy-server.exe .
-      - uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+      - uses: actions/upload-artifact@v4
         with:
           name: streambuddy-server-binaries
           path: |
@@ -79,7 +82,7 @@ jobs:
       contents: write
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@9bc31d5ccc91df6ab942a6af7e204850d5f49ef1 # v4.1.7
+        uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
@@ -91,7 +94,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
         run: |
           TAG="v$(date -u +%Y.%m.%d)-${{ github.run_number }}"
           gh release create "$TAG" \
@@ -100,6 +103,7 @@ jobs:
             release-assets/streambuddy-server-linux-arm64 \
             release-assets/streambuddy-server.exe \
             release-assets/SHA256SUMS.txt \
+            --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "StreamBuddy $TAG" \
             --generate-notes \
