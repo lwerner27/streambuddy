@@ -34,11 +34,12 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: client/frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: client/frontend
+        run: npm ci
       - name: Build frontend
         working-directory: client/frontend
-        run: |
-          npm ci
-          npm run build
+        run: npm run build
       - name: Test Windows client
         working-directory: client
         run: go test -v ./...
