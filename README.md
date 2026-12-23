@@ -115,7 +115,7 @@ git pull && docker compose up -d --build
 
 ### Part 3: Install & Use the Windows Client
 
-Every merge to `master` automatically publishes a new `StreamBuddy-windows-amd64.zip` on the [**Latest Release**](https://github.com/<owner>/streambuddy/releases/latest) page *(replace `<owner>/streambuddy` with your GitHub repository)*.
+Every merge to `main` automatically publishes a new `StreamBuddy-windows-amd64.zip` on the [**Latest Release**](https://github.com/<owner>/streambuddy/releases/latest) page *(replace `<owner>/streambuddy` with your GitHub repository)*.
 
 #### Install (or Update) via PowerShell
 Open **PowerShell** on Windows and run:
