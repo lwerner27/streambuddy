@@ -21,7 +21,7 @@ Lightweight, low-latency screen streaming for friends — self-hosted in your ho
 
 1. Clone or copy this repository onto your homelab host:
    ```bash
-   git clone <your-repo-url> streambuddy
+   git clone https://github.com/lwerner27/streambuddy.git
    cd streambuddy
    ```
 2. Create `.env` from the template and set a strong shared password:
@@ -51,25 +51,30 @@ git pull && docker compose up -d --build
 
 #### Option B: Bare-Metal Linux / Proxmox LXC (`systemd`)
 
-1. Build the Linux binary for your homelab CPU (`amd64` or `arm64` for Raspberry Pi):
+1. Run the installer script (auto-detects `amd64`/`arm64`, downloads the latest server binary from GitHub Releases, installs the `systemd` service, creates `/etc/streambuddy.env`, and opens `8080/tcp` & `50000/udp` if `ufw` is active):
    ```bash
-   make build-server-linux        # -> bin/streambuddy-server-linux-amd64
-   make build-server-linux-arm64  # -> bin/streambuddy-server-linux-arm64
+   curl -fsSL https://raw.githubusercontent.com/lwerner27/streambuddy/main/deploy/install.sh | sudo bash
    ```
-2. Copy the binary and the `deploy/` directory to your homelab host, then install:
-   ```bash
-   sudo ./deploy/install-systemd.sh ./bin/streambuddy-server-linux-amd64
-   ```
-3. Set your shared password and restart:
+2. Set your shared password (at least 8 characters) and start the service:
    ```bash
    sudo nano /etc/streambuddy.env
-   sudo systemctl restart streambuddy
+   sudo systemctl start streambuddy
    ```
-4. Check status and logs:
+3. Check status and logs:
    ```bash
    sudo systemctl status streambuddy
    journalctl -u streambuddy -f
    ```
+
+> **Firewall note**: If `ufw` is active, the script opens `8080/tcp` (signaling) and `50000/udp` (WebRTC media). If your reverse proxy runs on a separate host, you can restrict port 8080 to just that IP:
+> ```bash
+> sudo ufw delete allow 8080/tcp && sudo ufw allow from <proxy-ip> to any port 8080 proto tcp
+> ```
+
+**Updating later** (re-run the exact same command — it preserves `/etc/streambuddy.env` and restarts automatically):
+```bash
+curl -fsSL https://raw.githubusercontent.com/lwerner27/streambuddy/main/deploy/install.sh | sudo bash
+```
 
 ---
 
@@ -115,7 +120,7 @@ git pull && docker compose up -d --build
 
 ### Part 3: Install & Use the Windows Client
 
-Every merge to `main` automatically publishes a new `StreamBuddy-windows-amd64.zip` on the [**Latest Release**](https://github.com/<owner>/streambuddy/releases/latest) page *(replace `<owner>/streambuddy` with your GitHub repository)*.
+Every merge to `main` automatically publishes a new `StreamBuddy-windows-amd64.zip` on the [**Latest Release**](https://github.com/lwerner27/streambuddy/releases/latest) page.
 
 #### Install (or Update) via PowerShell
 Open **PowerShell** on Windows and run:
@@ -123,13 +128,13 @@ Open **PowerShell** on Windows and run:
 ```powershell
 $dir = "$env:LOCALAPPDATA\StreamBuddy"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Invoke-WebRequest -Uri "https://github.com/<owner>/streambuddy/releases/latest/download/StreamBuddy-windows-amd64.zip" -OutFile "$dir\StreamBuddy.zip"
+Invoke-WebRequest -Uri "https://github.com/lwerner27/streambuddy/releases/latest/download/StreamBuddy-windows-amd64.zip" -OutFile "$dir\StreamBuddy.zip"
 Expand-Archive -Path "$dir\StreamBuddy.zip" -DestinationPath $dir -Force
 Remove-Item "$dir\StreamBuddy.zip"
 Start-Process "$dir\StreamBuddy.exe"
 ```
 
-Re-run the same command anytime to update to the latest version. You can also download `StreamBuddy-windows-amd64.zip` manually from the [**Latest Release**](https://github.com/<owner>/streambuddy/releases/latest) page and extract `StreamBuddy.exe` anywhere (right-click → **Pin to Start** or **Pin to taskbar** if desired).
+Re-run the same command anytime to update to the latest version. You can also download `StreamBuddy-windows-amd64.zip` manually from the [**Latest Release**](https://github.com/lwerner27/streambuddy/releases/latest) page and extract `StreamBuddy.exe` anywhere (right-click → **Pin to Start** or **Pin to taskbar** if desired).
 
 > **WebView2 requirement**: Windows 11 and updated Windows 10 already include Microsoft Edge WebView2. If an older Windows 10 PC prompts for it, download the Evergreen WebView2 Runtime from Microsoft.
 
