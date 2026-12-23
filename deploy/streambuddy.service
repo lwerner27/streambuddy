@@ -1,0 +1,21 @@
+[Unit]
+Description=StreamBuddy WebRTC SFU Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=streambuddy
+Group=streambuddy
+EnvironmentFile=-/etc/streambuddy.env
+ExecStart=/usr/local/bin/streambuddy-server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

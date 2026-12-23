@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>StreamBuddy</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Connect View -->
+      <section id="connect-view" class="connect-view">
+        <div class="connect-card">
+          <div class="brand">
+            <img src="/logo.svg" alt="StreamBuddy" class="brand-logo" width="42" height="42" />
+            <div>
+              <h1>StreamBuddy</h1>
+              <p class="subtitle">Lightweight screen streaming for friends</p>
+            </div>
+          </div>
+
+          <form id="connect-form" class="connect-form">
+            <label class="field">
+              <span>Server Address</span>
+              <input
+                id="input-server"
+                type="text"
+                placeholder="localhost:8080 or wss://stream.example.com/ws"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Display Name</span>
+              <input
+                id="input-name"
+                type="text"
+                maxlength="32"
+                placeholder="Your name"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>Server Password</span>
+              <input
+                id="input-password"
+                type="password"
+                placeholder="Shared room password"
+                required
+              />
+            </label>
+
+            <label class="checkbox-row">
+              <input id="input-remember" type="checkbox" checked />
+              <span>Remember server &amp; name</span>
+            </label>
+
+            <p id="connect-error" class="error-banner hidden"></p>
+
+            <button id="btn-connect" type="submit" class="btn btn-primary btn-full">
+              Connect
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Main Workspace View -->
+      <section id="main-view" class="main-view hidden">
+        <aside class="sidebar">
+          <header class="sidebar-header">
+            <div class="user-identity">
+              <span class="status-dot online"></span>
+              <div class="user-text">
+                <strong id="me-name">You</strong>
+                <span id="server-label" class="muted-small">Connected</span>
+              </div>
+            </div>
+            <button id="btn-disconnect" class="btn btn-ghost btn-sm" title="Disconnect">
+              Leave
+            </button>
+          </header>
+
+          <!-- Broadcast Controls -->
+          <div class="panel broadcast-panel">
+            <div class="panel-title-row">
+              <span class="panel-title">Your Stream</span>
+              <span id="broadcast-badge" class="badge hidden">LIVE</span>
+            </div>
+
+            <div id="broadcast-idle">
+              <div class="share-actions">
+                <button id="btn-share-desktop" class="btn btn-primary">
+                  Share Desktop
+                </button>
+                <button id="btn-share-window" class="btn btn-secondary">
+                  Share Window
+                </button>
+              </div>
+
+              <div class="broadcast-options">
+                <label class="checkbox-row compact">
+                  <input id="opt-audio" type="checkbox" checked />
+                  <span>Include audio</span>
+                </label>
+
+                <select id="opt-quality" class="select-sm" title="Stream quality">
+                  <option value="720p30">720p · 30 fps</option>
+                  <option value="1080p30" selected>1080p · 30 fps</option>
+                  <option value="1080p60">1080p · 60 fps</option>
+                </select>
+              </div>
+              <p class="hint">
+                Windows tip: check <strong>Share audio</strong> in the capture picker for system/app sound.
+              </p>
+            </div>
+
+            <div id="broadcast-live" class="hidden">
+              <div class="live-meta">
+                <div id="live-source-title" class="live-title">Desktop</div>
+                <div id="live-source-sub" class="muted-small">0 watching</div>
+              </div>
+              <div class="live-controls">
+                <button id="btn-toggle-mute" class="btn btn-secondary btn-sm">
+                  Mute Audio
+                </button>
+                <button id="btn-stop-stream" class="btn btn-danger btn-sm">
+                  Stop
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Streams List -->
+          <div class="sidebar-section">
+            <div class="section-header">
+              <span>Live Now</span>
+              <span id="streams-count" class="count-pill">0</span>
+            </div>
+            <div id="streams-list" class="streams-list"></div>
+          </div>
+
+          <!-- Connected Friends -->
+          <div class="sidebar-section peers-section">
+            <div class="section-header">
+              <span>Online</span>
+              <span id="peers-count" class="count-pill">0</span>
+            </div>
+            <ul id="peers-list" class="peers-list"></ul>
+          </div>
+        </aside>
+
+        <!-- Main Stage -->
+        <main class="stage">
+          <div id="toast" class="toast hidden"></div>
+
+          <!-- Empty State -->
+          <div id="stage-empty" class="stage-empty">
+            <div class="empty-inner">
+              <h2>Ready to watch or stream</h2>
+              <p>
+                Pick a friend's live stream on the left to tune in, or share a specific
+                <strong>Desktop</strong> or <strong>Window</strong> to go live.
+              </p>
+            </div>
+          </div>
+
+          <!-- Video Player Stage -->
+          <div id="stage-player" class="stage-player hidden">
+            <div class="stage-topbar">
+              <div class="stage-info">
+                <span class="badge live-pill">LIVE</span>
+                <strong id="player-title">Stream</strong>
+                <span id="player-meta" class="muted-small"></span>
+              </div>
+              <div class="stage-top-actions">
+                <span id="player-stats" class="stats-pill hidden"></span>
+                <button id="btn-toggle-preview" class="btn btn-ghost btn-sm hidden">
+                  Hide Preview
+                </button>
+                <button id="btn-leave-stream" class="btn btn-ghost btn-sm hidden">
+                  Stop Watching
+                </button>
+              </div>
+            </div>
+
+            <div id="video-shell" class="video-shell">
+              <video id="stage-video" autoplay playsinline></video>
+              <div id="preview-hidden-banner" class="preview-hidden hidden">
+                <p>Local preview paused to minimize GPU usage. Your stream is still live.</p>
+                <button id="btn-show-preview" class="btn btn-secondary btn-sm">
+                  Show Preview
+                </button>
+              </div>
+            </div>
+
+            <div id="viewer-controls" class="stage-bottombar">
+              <div class="volume-group">
+                <button id="btn-viewer-mute" class="btn btn-ghost btn-sm">Mute</button>
+                <input
+                  id="viewer-volume"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="1"
+                  aria-label="Volume"
+                />
+                <span id="player-audio-state" class="muted-small"></span>
+              </div>
+              <button id="btn-fullscreen" class="btn btn-secondary btn-sm">
+                Fullscreen
+              </button>
+            </div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

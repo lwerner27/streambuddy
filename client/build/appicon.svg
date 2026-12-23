@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E2333"/>
+      <stop offset="100%" stop-color="#10131C"/>
+    </linearGradient>
+    <linearGradient id="tileRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#5865F2" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="ambientGlow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#5865F2" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#5865F2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C8CFF"/>
+      <stop offset="55%" stop-color="#5865F2"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="playGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE6FF"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded tile base -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#tileBg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#ambientGlow)"/>
+  <rect x="29" y="29" width="454" height="454" rx="107" fill="none" stroke="url(#tileRim)" stroke-width="10"/>
+
+  <!-- Stylized monitor / window body -->
+  <rect x="92" y="138" width="308" height="222" rx="44" fill="url(#screenGrad)"/>
+  <rect x="116" y="162" width="260" height="174" rx="26" fill="#131724"/>
+
+  <!-- Subtle monitor stand bar -->
+  <rect x="192" y="380" width="108" height="22" rx="11" fill="url(#screenGrad)" opacity="0.9"/>
+
+  <!-- Centered play / stream triangle -->
+  <path d="M214 202 C214 193 224 188 232 193 L302 238 C309 243 309 255 302 260 L232 305 C224 310 214 305 214 296 Z" fill="url(#playGrad)"/>
+
+  <!-- Broadcast signal arcs (top-right) -->
+  <path d="M362 78 A 70 70 0 0 1 432 148" fill="none" stroke="url(#waveGrad)" stroke-width="21" stroke-linecap="round"/>
+  <path d="M362 112 A 36 36 0 0 1 398 148" fill="none" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round" opacity="0.95"/>
+</svg>
